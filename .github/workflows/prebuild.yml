@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: prebuild
@@ -101,8 +101,8 @@ jobs:
         include:
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, zig: true }
           - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, zig: true }
-          - { os: macos-14, target: aarch64-apple-darwin, zig: true }
-          - { os: macos-14, target: x86_64-apple-darwin, cross: true, zig: true }
+          - { os: macos-15, target: aarch64-apple-darwin, zig: true }
+          - { os: macos-15, target: x86_64-apple-darwin, cross: true, zig: true }
           - { os: windows-2022, target: x86_64-pc-windows-msvc, arch: x64 }
           - { os: windows-11-arm, target: aarch64-pc-windows-msvc, arch: arm64 }
           # musl, for Alpine: built on the glibc runner of the same architecture, the C in it
@@ -191,6 +191,8 @@ jobs:
 
   publish:
     needs: [gate, build]
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -112,6 +112,8 @@ x86_64-apple-darwin)
     ;;
 aarch64-apple-darwin)
     run cc 1 "${CC:-cc}" -arch arm64
+    # What gradido's shared-native links with.
+    [ -n "$zig" ] && [ "$(uname -m)" = arm64 ] && run zig 1 $zig cc -lunwind
     ;;
 *)
     run cc 1 "${CC:-cc}"

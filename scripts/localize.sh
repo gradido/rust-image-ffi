@@ -221,16 +221,13 @@ macho)
         ld -r -arch "$arch" -all_load "$lib" -exported_symbols_list "$work/api.txt" -o "$work/all.o"
     }
     # The __LLVM segment is the bitcode rustc carries for LTO -- what -R .llvmbc removes on ELF.
-    # Nothing links against it from here on, it is most of the size, and it is not inert: Xcode's
-    # nm reads it and fails on it, because the bitcode is LLVM 20 from rustc and the tool is LLVM
-    # 15 ("Unknown attribute kind"). A consumer's toolchain would meet the same thing.
-    if xcrun --find bitcode_strip > /dev/null 2>&1 &&
-        xcrun bitcode_strip -r "$work/all.o" -o "$work/nobitcode.o" 2> /dev/null; then
-        mv "$work/nobitcode.o" "$work/all.o"
-    else
-        echo "note: bitcode_strip is not available; the object keeps its __LLVM segment" >&2
-    fi
-    cp "$work/all.o" "$out/rust_image_ffi.o"
+    # Nothing links against it from here on, it is most of the size, and it is not inert: nm reads
+    # the symbols out of it instead of the object's own, and Xcode's nm fails on it. Not with
+    # Xcode's bitcode_strip, which fails since Xcode 16.
+    # --strip-debug: zig's linker refuses the debug entries ("unhandled symbol stab type").
+    "$tools/llvm-objcopy" --strip-debug \
+        --remove-section __LLVM,__bitcode --remove-section __LLVM,__cmdline \
+        "$work/all.o" "$out/rust_image_ffi.o"
     # No `strip -x` here, however tempting the size is. -exported_symbols_list has already made
     # everything but the rimg_ names private extern, which is what keeps two Rust staticlibs from
     # colliding -- and private extern is *local*, so -x deletes it. Including
