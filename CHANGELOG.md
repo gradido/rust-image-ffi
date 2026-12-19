@@ -16,6 +16,14 @@ output  what a given input turns into: which pictures are refused, and the bytes
 build   what the prebuild archive holds and what the caller's link line needs.
 ```
 
+## 0.2.2
+
+- **ABI** unchanged.
+- **output** unchanged.
+- **build** The macOS objects no longer carry debug entries or rustc's bitcode. zig's linker
+  refused the debug entries ("unhandled symbol stab type"). They are built on macOS 15 now;
+  GitHub has retired the macOS 14 runners.
+
 ## 0.2.1
 
 - **ABI** `RIMG_ABI_VERSION` 4. **Recompile, and remove `struct_size` from the calling code**:
